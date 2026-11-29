@@ -49,4 +49,20 @@ class TestTypes extends Test
       Assert.equals(d.i6, 1);
       Assert.equals(d.i7, 1);
    }
+
+   static function inverse(f:Dynamic)
+   {
+      return 1 / (f:Float);
+   }
+
+   public function testDynamicFloatZeros()
+   {
+      var positive:Dynamic = 0.0;
+      Assert.equals(0.0, positive);
+      Assert.equals(Math.POSITIVE_INFINITY, inverse(positive));
+
+      var negative:Dynamic = -0.0;
+      Assert.equals(-0.0, negative);
+      Assert.equals(Math.NEGATIVE_INFINITY, inverse(negative));
+   }
 }
