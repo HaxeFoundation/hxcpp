@@ -29,7 +29,11 @@ function main() {
 
 		total++;
 
-		final buildExitCode = Sys.command("haxe", ["-C", test, "build.hxml"].concat(args));
+		// Build from inside the test's directory rather than with `-C`: Haxe 5 applies `-C` only to
+		// the first compilation of an hxml that uses `--next`.
+		Sys.setCwd(test);
+		final buildExitCode = Sys.command("haxe", ["build.hxml"].concat(args));
+		Sys.setCwd("..");
 		if (buildExitCode != 0) {
 			Sys.println('Failed to build test $test. Exit code: $buildExitCode');
 			continue;
