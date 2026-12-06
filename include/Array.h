@@ -1,5 +1,7 @@
 #ifndef HX_ARRAY_H
 #define HX_ARRAY_H
+
+#include <type_traits>
 #include <cpp/FastIterator.h>
 
 // --- hx::ReturnNull ------------------------------------------------------
@@ -896,8 +898,11 @@ public:
 
    void sort(SorterFunc inSorter)
    {
-      if ( (int)hx::ArrayTraits<ELEM_>::StoreType==(int)hx::arrayObject ||
-          (int)hx::ArrayTraits<ELEM_>::StoreType==(int)hx::arrayString)
+      // bool, cpp.UInt8, cpp.Int16 ... have no ArrayTraits specialisation, so they report arrayObject:
+      // only arrays that really hold GC references need the index-based safeSort
+      if ( !std::is_arithmetic<ELEM_>::value &&
+          ( (int)hx::ArrayTraits<ELEM_>::StoreType==(int)hx::arrayObject ||
+            (int)hx::ArrayTraits<ELEM_>::StoreType==(int)hx::arrayString) )
       {
          // Keep references from being hidden inside sorters buffers
          safeSort(inSorter, (int)hx::ArrayTraits<ELEM_>::StoreType==(int)hx::arrayString);
