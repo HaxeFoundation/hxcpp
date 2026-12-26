@@ -631,14 +631,14 @@ struct ArrayBuiltinAny : public ArrayBuiltinBase
       return 0;
    }
 
-   static int SLJIT_FUNC runIndexOf( ArrayAnyImpl *inArray, hx::Object *inItem)
+   static int SLJIT_FUNC runIndexOf(ArrayAnyImpl *inArray, hx::Object *inItem, hx::Object *inFromIndex)
    {
-      return inArray->indexOf(inItem);
+      return inArray->indexOf(inItem, inFromIndex);
    }
 
-   static int SLJIT_FUNC runLastIndexOf( ArrayAnyImpl *inArray, hx::Object *inItem)
+   static int SLJIT_FUNC runLastIndexOf(ArrayAnyImpl *inArray, hx::Object *inItem, hx::Object *inFromIndex)
    {
-      return inArray->lastIndexOf(inItem);
+      return inArray->lastIndexOf(inItem, inFromIndex);
    }
 
 
@@ -732,8 +732,10 @@ struct ArrayBuiltinAny : public ArrayBuiltinBase
          case afIndexOf:
          case afLastIndexOf:
             {
-            args[0]->genCode(compiler, sJitArg1.as(jtPointer), etObject);
-            compiler->callNative( (void *)(FUNC==afIndexOf ? runIndexOf : runLastIndexOf), thisVal, sJitArg1.as(jtPointer));
+            JitTemp val(compiler, etObject);
+            args[0]->genCode(compiler, val, etObject);
+            args[1]->genCode(compiler, sJitArg1.as(jtPointer), etObject);
+            compiler->callNative( (void *)(FUNC==afIndexOf ? runIndexOf : runLastIndexOf), thisVal, val, sJitArg1.as(jtPointer));
             compiler->convertReturnReg(etInt, inDest, destType );
             }
             break;
