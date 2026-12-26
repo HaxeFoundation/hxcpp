@@ -90,5 +90,10 @@ class TestClient extends Test {
 		Assert.same([3, "two", 1], a);
 		a.resize(1);
 		Assert.same([3], a);
+		
+		a = [1, "two", 3, 1];
+
+		Assert.equals(3, a.indexOf(1, 1));
+		Assert.equals(0, a.lastIndexOf(1, 2));
 	}
 }
