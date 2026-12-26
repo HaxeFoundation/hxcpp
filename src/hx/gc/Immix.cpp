@@ -3802,7 +3802,11 @@ public:
                         }
 
                         #ifdef HXCPP_ALIGN_ALLOC
-                        destPos += ALIGN_PADDING(destPos);
+                        {
+                           int alignPad = ALIGN_PADDING(destPos);
+                           destPos += alignPad;
+                           destLen -= alignPad;
+                        }
                         #endif
 
                         int startRow = destPos>>IMMIX_LINE_BITS;
@@ -4012,7 +4016,11 @@ public:
 
                         printf("Move!\n");
                            #ifdef HXCPP_ALIGN_ALLOC
-                           destPos += ALIGN_PADDING(destPos);
+                           {
+                              int alignPad = ALIGN_PADDING(destPos);
+                              destPos += alignPad;
+                              destLen -= alignPad;
+                           }
                            #endif
 
                            int startRow = destPos>>IMMIX_LINE_BITS;
