@@ -54,6 +54,14 @@ jobs:
           haxe compile.hxml -D ${{ env.HXCPP_ARCH_FLAG }}
           bin/TestMain
 
+      - name: haxe (gc moving)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        working-directory: test/haxe
+        run: |
+          set -x
+          haxe compile.hxml -D ${{ env.HXCPP_ARCH_FLAG }} -D HXCPP_GC_MOVING
+          bin/TestMain
+
       - name: std
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: test/std
