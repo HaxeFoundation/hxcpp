@@ -149,9 +149,10 @@ int _hx_std_file_write( Dynamic handle, Array<unsigned char> s, int p, int n )
 
    hx::AutoGCFreeZone zone;
 #ifdef HX_WINDOWS
-   if (_isatty(_fileno(f->io))) {
+   HANDLE win_handle = (HANDLE)_get_osfhandle(_fileno(f->io));
+   DWORD mode;
+   if (GetConsoleMode(win_handle, &mode)) {
       fflush(f->io);
-      HANDLE win_handle = (HANDLE)_get_osfhandle(_fileno(f->io));
       static const int MAX_BUFFER_SIZE = 8192;
       wchar_t buf[MAX_BUFFER_SIZE / 2];
       int result = MultiByteToWideChar(CP_UTF8, 0, (char *)&s[p], len, buf, MAX_BUFFER_SIZE / 2);
