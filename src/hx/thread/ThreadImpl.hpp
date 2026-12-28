@@ -23,6 +23,9 @@ namespace hx
 			Array<Dynamic> slots;
 			// The generation of the ThreadLocal each slot value was stored for
 			Array<int> slotGenerations;
+#if (HXCPP_API_LEVEL < 420)
+			Dynamic mDeque;
+#endif
 
 		public:
 			friend class Scratch;
@@ -47,6 +50,11 @@ namespace hx
 
 			Dynamic getSlot(const int id, const int generation = 0);
 			void setSlot(const int id, const Dynamic& obj, const int generation = 0);
+
+#if (HXCPP_API_LEVEL < 420)
+			void send(Dynamic message);
+			Dynamic readMessage(bool inBlocked);
+#endif
 
 			String toString() HXCPP_OVERRIDE;
 

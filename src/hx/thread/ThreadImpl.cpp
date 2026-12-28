@@ -128,7 +128,12 @@ hx::thread::ThreadImpl_obj::ThreadImpl_obj(const int _id)
 	, native(new Native())
 	, scratch(std::numeric_limits<uint16_t>::max(), std::numeric_limits<uint16_t>::max())
 	, slots(0, 0)
-	, slotGenerations(0, 0) { }
+	, slotGenerations(0, 0)
+#if (HXCPP_API_LEVEL < 420)
+	, mDeque(__hxcpp_deque_create())
+#endif
+{
+}
 
 hx::thread::ThreadImpl_obj::ThreadImpl_obj(const int _id, Thread_obj::CreateFunction _job, CountingSemaphore _semaphore)
 	: id(_id)
@@ -136,6 +141,9 @@ hx::thread::ThreadImpl_obj::ThreadImpl_obj(const int _id, Thread_obj::CreateFunc
 	, scratch(std::numeric_limits<uint16_t>::max(), std::numeric_limits<uint16_t>::max())
 	, slots(0, 0)
 	, slotGenerations(0, 0)
+#if (HXCPP_API_LEVEL < 420)
+	, mDeque(__hxcpp_deque_create())
+#endif
 {
 }
 
@@ -168,11 +176,26 @@ void hx::thread::ThreadImpl_obj::setSlot(const int id, const Dynamic& obj, const
 	slotGenerations->__SetItem(id, generation);
 }
 
+#if (HXCPP_API_LEVEL < 420)
+void hx::thread::ThreadImpl_obj::send(Dynamic message)
+{
+	__hxcpp_deque_push(mDeque, message);
+}
+
+Dynamic hx::thread::ThreadImpl_obj::readMessage(bool inBlocked)
+{
+	return __hxcpp_deque_pop(mDeque, inBlocked);
+}
+#endif
+
 void hx::thread::ThreadImpl_obj::__Mark(HX_MARK_PARAMS)
 {
 	HX_MARK_MEMBER(scratch);
 	HX_MARK_MEMBER(slots);
 	HX_MARK_MEMBER(slotGenerations);
+#if (HXCPP_API_LEVEL < 420)
+	HX_MARK_MEMBER(mDeque);
+#endif
 }
 
 #ifdef HXCPP_VISIT_ALLOCS
@@ -182,6 +205,9 @@ void hx::thread::ThreadImpl_obj::__Visit(HX_VISIT_PARAMS)
 	HX_VISIT_MEMBER(scratch);
 	HX_VISIT_MEMBER(slots);
 	HX_VISIT_MEMBER(slotGenerations);
+#if (HXCPP_API_LEVEL < 420)
+	HX_VISIT_MEMBER(mDeque);
+#endif
 }
 
 void hx::thread::ThreadImpl_obj::finalise(hx::Object* obj)

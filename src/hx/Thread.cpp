@@ -168,12 +168,24 @@ Dynamic __hxcpp_thread_current()
 
 void __hxcpp_thread_send(Dynamic inThread, Dynamic inMessage)
 {
+#if (HXCPP_API_LEVEL >= 420)
 	hx::Throw(HX_CSTRING("Not Implemented"));
+#else
+	auto info = reinterpret_cast<hx::thread::ThreadImpl_obj*>(inThread.GetPtr());
+	if (!info)
+		throw HX_INVALID_OBJECT;
+	info->send(inMessage);
+#endif
 }
 
 Dynamic __hxcpp_thread_read_message(bool inBlocked)
 {
+#if (HXCPP_API_LEVEL >= 420)
 	return hx::Throw(HX_CSTRING("Not Implemented"));
+#else
+	auto info = reinterpret_cast<hx::thread::ThreadImpl_obj*>(hx::thread::Thread_obj::current().GetPtr());
+	return info->readMessage(inBlocked);
+#endif
 }
 
 bool __hxcpp_is_current_thread(hx::Object *inThread)
