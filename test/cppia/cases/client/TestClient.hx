@@ -90,5 +90,23 @@ class TestClient extends Test {
 		Assert.same([3, "two", 1], a);
 		a.resize(1);
 		Assert.same([3], a);
+
+		var ranOnce = false;
+		function getArray() {
+			Assert.isFalse(ranOnce);
+			ranOnce = true;
+			return a;
+		}
+
+		a = [1, "two", 3];
+
+		getArray().resize(1);
+		Assert.same([1], a);
+
+		ranOnce = false;
+		a = [1, "two", 3];
+
+		cpp.NativeArray.setSize(getArray(), 1);
+		Assert.same([1], a);
 	}
 }
