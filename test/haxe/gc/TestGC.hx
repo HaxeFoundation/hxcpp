@@ -9,6 +9,12 @@ class CustomObject {
 	public function new():Void {}
 }
 
+class Point {
+	var x = 42;
+
+	public function new() {}
+}
+
 class TestGC extends Test {
 	function createDummy(val:Dynamic):Dynamic {
       return { dummy: val };
@@ -147,5 +153,14 @@ class TestGC extends Test {
 		Assert.equals("aaaaa", largeString.substr(0, 5));
 		Gc.run(true);
 		Assert.equals("aaaaa", largeString.substr(0, 5));
+	}
+
+	public function test1167() {
+		var array:Array<Point> = [];
+		for (i in 0...10000000) {
+			array.push(new Point());
+		}
+
+		Assert.pass();
 	}
 }
