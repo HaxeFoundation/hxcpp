@@ -848,6 +848,14 @@ struct CppiaExprWithValue : public CppiaDynamicExpr
       return this;
    }
 
+   // Sets value once, when first asked for as an object, which threads may do at once. The compare and exchange is a barrier, so a
+   //  thread that reads the pointer also reads the object it points to as constructed, on a CPU that may reorder the stores (arm64).
+   hx::Object *setValueOnce(const Dynamic &inValue)
+   {
+      _hx_atomic_compare_exchange_cast_ptr(&value.mPtr, 0, inValue.mPtr);
+      return value.mPtr;
+   }
+
    void runVoid(CppiaCtx *ctx) HXCPP_OVERRIDE { runObject(ctx); }
 
    #ifdef CPPIA_JIT
@@ -4754,7 +4762,7 @@ struct StringVal : public CppiaExprWithValue
    hx::Object *runObject(CppiaCtx *ctx) HXCPP_OVERRIDE
    {
       if (!value.mPtr)
-         value = strVal;
+         return setValueOnce(strVal);
       return value.mPtr;
    }
 
@@ -4778,7 +4786,7 @@ struct StringVal : public CppiaExprWithValue
          case etObject:
            //TODO - GC!
            if (!value.mPtr)
-              value = strVal;
+              setValueOnce(strVal);
            compiler->move(inDest, (void *) value.mPtr );
            break;
 
@@ -4823,7 +4831,7 @@ struct DataVal : public CppiaExprWithValue
    hx::Object *runObject(CppiaCtx *ctx) HXCPP_OVERRIDE
    {
       if (!value.mPtr)
-         value = Dynamic(data);
+         return setValueOnce(Dynamic(data));
       return value.mPtr;
    }
 
