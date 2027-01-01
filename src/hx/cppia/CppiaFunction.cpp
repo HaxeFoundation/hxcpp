@@ -156,6 +156,7 @@ CppiaExpr *ScriptCallable::link(CppiaModule &inModule)
    data = &inModule;
 
    returnType = inModule.types[ returnTypeId ]->expressionType;
+   returnsBool = inModule.types[ returnTypeId ]->haxeClass==ClassOf<bool>();
    layout.returnType = returnType;
 
    for(int a=0;a<args.size();a++)
@@ -777,6 +778,8 @@ public:
          case etFloat:
             return ctx->getFloat( );
          case etInt:
+            if (function->returnsBool)
+               return Dynamic(ctx->getInt( )!=0);
             return ctx->getInt( );
          case etString:
             return ctx->getString( );

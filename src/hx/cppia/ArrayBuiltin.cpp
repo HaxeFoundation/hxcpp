@@ -608,7 +608,7 @@ struct ArrayBuiltin : public ArrayBuiltinBase
          return result;
       }
 
-      if (FUNC==afPush)
+      if (FUNC==afPush || FUNC==afIndexOf || FUNC==afLastIndexOf)
          return runInt(ctx);
       return 0.0;
    }
@@ -683,7 +683,7 @@ struct ArrayBuiltin : public ArrayBuiltinBase
          return thisVal->toString();
       }
 
-      if (FUNC==afPush || FUNC==afContains || FUNC==afRemove || FUNC==afIndexOf || FUNC==afLastIndexOf)
+      if (FUNC==afPush || FUNC==afIndexOf || FUNC==afLastIndexOf)
          return Dynamic(runInt(ctx))->toString();
 
       return runObject(ctx)->toString();
@@ -812,7 +812,10 @@ struct ArrayBuiltin : public ArrayBuiltinBase
          return thisVal->keyValueIterator().mPtr;
       }
 
-      if (FUNC==afPush || FUNC==afContains || FUNC==afRemove || FUNC==afIndexOf || FUNC==afLastIndexOf)
+      if (FUNC==afContains || FUNC==afRemove)
+         return Dynamic(runInt(ctx)!=0).mPtr;
+
+      if (FUNC==afPush || FUNC==afIndexOf || FUNC==afLastIndexOf)
          return Dynamic(runInt(ctx)).mPtr;
 
       if (FUNC==afJoin || FUNC==afToString)
