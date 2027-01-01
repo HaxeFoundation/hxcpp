@@ -260,6 +260,7 @@ struct ScriptCallable : public CppiaDynamicExpr
 {
    int returnTypeId;
    ExprType returnType;
+   bool returnsBool = false;
    int argCount;
    int stackSize;
    bool hasDefaults;

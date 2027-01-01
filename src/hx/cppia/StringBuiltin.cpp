@@ -176,8 +176,11 @@ struct CharAtExpr : public StringExpr
    const char *getName() HXCPP_OVERRIDE { return "CharAtExpr"; }
    ExprType getType() HXCPP_OVERRIDE { return CODE ? (AS_INT ? etInt : etObject) : etString; }
 
+   Float runFloat(CppiaCtx *ctx) HXCPP_OVERRIDE { return CODE ? (Float)runInt(ctx) : StringExpr::runFloat(ctx); }
    String runString(CppiaCtx *ctx) HXCPP_OVERRIDE
    {
+      if (CODE)
+         return CppiaExpr::runString(ctx);
       String val = strVal->runString(ctx);
       BCR_CHECK;
       int idx = a0->runInt(ctx);
