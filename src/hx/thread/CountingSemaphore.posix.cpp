@@ -31,7 +31,13 @@ void hx::thread::CountingSemaphore_obj::acquire()
 {
 	hx::EnterGCFreeZone();
 
-	if (0 != sem_wait(&impl->semaphore))
+	int result;
+	do
+	{
+		result = sem_wait(&impl->semaphore);
+	} while (0 != result && EINTR == errno);
+
+	if (0 != result)
 	{
 		hx::ExitGCFreeZone();
 		hx::Throw(HX_CSTRING("Failed to wait on semaphore"));
@@ -71,7 +77,13 @@ bool hx::thread::CountingSemaphore_obj::tryAcquire(Null<double> timeout)
 		t.tv_sec = tv.tv_sec + idelta + idelta2;
 		t.tv_nsec = (long)delta;
 
-		if (0 == sem_timedwait(&impl->semaphore, &t))
+		int result;
+		do
+		{
+			result = sem_timedwait(&impl->semaphore, &t);
+		} while (0 != result && EINTR == errno);
+
+		if (0 == result)
 		{
 			hx::ExitGCFreeZone();
 			return true;
