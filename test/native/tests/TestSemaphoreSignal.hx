@@ -77,10 +77,11 @@ class TestSemaphoreSignal extends Test
 
 		for (restart in [true, false])
 		{
-			final outcome = interrupt(restart, semaphore -> semaphore.tryAcquire(0.5), [0.2], null);
+			// A whole second: on Apple platforms tryAcquire drops the fraction of its timeout, so 0.5 doesn't wait.
+			final outcome = interrupt(restart, semaphore -> semaphore.tryAcquire(1), [0.3], null);
 
 			Assert.equals("timed out", outcome.result);
-			Assert.isTrue(outcome.seconds >= 0.4, 'ended after ${outcome.seconds} s');
+			Assert.isTrue(outcome.seconds >= 0.9, 'ended after ${outcome.seconds} s');
 		}
 	}
 
