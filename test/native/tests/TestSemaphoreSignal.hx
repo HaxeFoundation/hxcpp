@@ -1,6 +1,5 @@
 package tests;
 
-#if !windows
 import sys.thread.Lock;
 import sys.thread.Semaphore;
 import sys.thread.Thread;
@@ -13,8 +12,12 @@ import utest.Test;
 
 	Each case runs with the handler installed with and without SA_RESTART. The system restarts an untimed wait by
 	itself only with SA_RESTART, and never restarts a timed one.
+
+	Windows has no signals, so there the cases are skipped and the native functions do nothing.
 **/
 @:cppFileCode('
+#ifndef HX_WINDOWS
+
 #include <signal.h>
 #include <pthread.h>
 #include <string.h>
@@ -26,7 +29,7 @@ namespace
 
 	void nothing(int) {}
 
-	void install(bool restart)
+	void installHandler(bool restart)
 	{
 		struct sigaction action;
 		memset(&action, 0, sizeof action);
@@ -35,16 +38,43 @@ namespace
 		sigaction(SIGUSR1, &action, &previous);
 	}
 
-	void restore()
+	void restoreHandler()
 	{
 		sigaction(SIGUSR1, &previous, nullptr);
 	}
+
+	void rememberWaiter()
+	{
+		waiter = pthread_self();
+	}
+
+	void signalWaiter()
+	{
+		pthread_kill(waiter, SIGUSR1);
+	}
 }
+
+#else
+
+namespace
+{
+	void installHandler(bool) {}
+	void restoreHandler() {}
+	void rememberWaiter() {}
+	void signalWaiter() {}
+}
+
+#endif
 ')
 class TestSemaphoreSignal extends Test
 {
 	public function testTimedWaitStillTimesOut()
 	{
+		if (skipped())
+		{
+			return;
+		}
+
 		for (restart in [true, false])
 		{
 			final outcome = interrupt(restart, semaphore -> semaphore.tryAcquire(0.5), [0.2], null);
@@ -56,6 +86,11 @@ class TestSemaphoreSignal extends Test
 
 	public function testTimedWaitStillAcquires()
 	{
+		if (skipped())
+		{
+			return;
+		}
+
 		for (restart in [true, false])
 		{
 			final outcome = interrupt(restart, semaphore -> semaphore.tryAcquire(2), [0.1], 0.3);
@@ -67,6 +102,11 @@ class TestSemaphoreSignal extends Test
 
 	public function testUntimedWaitStillAcquires()
 	{
+		if (skipped())
+		{
+			return;
+		}
+
 		for (restart in [true, false])
 		{
 			final outcome = interrupt(restart, semaphore -> { semaphore.acquire(); true; }, [0.1], 0.3);
@@ -79,6 +119,11 @@ class TestSemaphoreSignal extends Test
 	/** Were the timeout counted again from each signal, this wait would end after 1.8 seconds. **/
 	public function testTimeoutCountsFromTheCall()
 	{
+		if (skipped())
+		{
+			return;
+		}
+
 		for (restart in [true, false])
 		{
 			final outcome = interrupt(restart, semaphore -> semaphore.tryAcquire(1), [0.2, 0.4, 0.6, 0.8], null);
@@ -86,6 +131,16 @@ class TestSemaphoreSignal extends Test
 			Assert.equals("timed out", outcome.result);
 			Assert.isTrue(outcome.seconds >= 0.9 && outcome.seconds < 1.5, 'ended after ${outcome.seconds} s');
 		}
+	}
+
+	function skipped():Bool
+	{
+		if (Sys.systemName() == "Windows")
+		{
+			Assert.pass();
+			return true;
+		}
+		return false;
 	}
 
 	/**
@@ -101,10 +156,10 @@ class TestSemaphoreSignal extends Test
 		var result = "never ended";
 		var seconds = 0.0;
 
-		untyped __cpp__("install({0})", restart);
+		untyped __cpp__("installHandler({0})", restart);
 
 		Thread.create(() -> {
-			untyped __cpp__("waiter = pthread_self()");
+			untyped __cpp__("rememberWaiter()");
 			ready.release();
 
 			final started = Sys.time();
@@ -121,7 +176,7 @@ class TestSemaphoreSignal extends Test
 		{
 			Sys.sleep(at - elapsed);
 			elapsed = at;
-			untyped __cpp__("pthread_kill(waiter, SIGUSR1)");
+			untyped __cpp__("signalWaiter()");
 		}
 		if (releaseAt != null)
 		{
@@ -131,9 +186,8 @@ class TestSemaphoreSignal extends Test
 
 		done.wait(5);
 
-		untyped __cpp__("restore()");
+		untyped __cpp__("restoreHandler()");
 
 		return { result: result, seconds: seconds };
 	}
 }
-#end
