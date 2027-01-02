@@ -16,6 +16,7 @@ class Native
 			new tests.TestNonVirtual(),
 			new tests.TestPtr(),
 			new tests.TestNativeEnum(),
+			new tests.TestSemaphoreSignal(),
 
 			#if (haxe_ver>=5)
             new tests.TestScratch(),
